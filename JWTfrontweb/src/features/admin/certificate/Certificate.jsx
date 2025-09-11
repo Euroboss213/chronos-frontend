@@ -7,7 +7,7 @@ import { debounce } from 'lodash';
 
 // Components import
 import CertificateCard from './cards/CertificateCard';
-import CertificatePopup from './modals/Popup/CertificatePopup';
+import CertificatePopup from './modals/popup/CertificatePopup';
 import CertificateNotificationModal from './modals/notify/CertificateNotify';
 import CertificateModal from './modals/view/CertificateView';
 import Spinner from '../../../components/ui/Spinner';
