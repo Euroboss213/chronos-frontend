@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import './certificatepopup.css';
 
 const CertificatePopup = ({ certificate, onClose }) => {
@@ -6,11 +7,39 @@ const CertificatePopup = ({ certificate, onClose }) => {
 
   const { file_path, certificate_name, status } = certificate;
   const storageBaseUrl = import.meta.env.VITE_STORAGE_BASE_URL;
-  // Append ngrok-skip-browser-warning as a query parameter
-  const fileUrl = `${storageBaseUrl}/${encodeURI(file_path)}?ngrok-skip-browser-warning=true`;
+  const fileUrl = `${storageBaseUrl}/${encodeURI(file_path)}`;
+
+  const [blobUrl, setBlobUrl] = useState(null);
+  const [error, setError] = useState(null);
 
   const isPdf = file_path.toLowerCase().endsWith('.pdf');
   const isImage = /\.(jpg|jpeg|png|gif)$/i.test(file_path.toLowerCase());
+
+  // Fetch file with ngrok-skip-browser-warning header
+  useEffect(() => {
+    const fetchFile = async () => {
+      try {
+        const response = await axios.get(fileUrl, {
+          headers: { 'ngrok-skip-browser-warning': 'true' },
+          responseType: 'blob',
+        });
+        const url = URL.createObjectURL(response.data);
+        setBlobUrl(url);
+      } catch (err) {
+        setError('Failed to load file. Please try again.');
+        console.error('Error fetching file:', err);
+      }
+    };
+
+    fetchFile();
+
+    // Cleanup blob URL on component unmount
+    return () => {
+      if (blobUrl) {
+        URL.revokeObjectURL(blobUrl);
+      }
+    };
+  }, [fileUrl]);
 
   // Format and color the status
   const formattedStatus = status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Unknown';
@@ -29,22 +58,26 @@ const CertificatePopup = ({ certificate, onClose }) => {
           </button>
         </header>
         <div className="certificate-popup-content">
-          {isPdf ? (
-            <iframe
-              src={fileUrl}
-              title={certificate_name}
-              className="certificate-popup-file"
-              // onError={() => console.error('Failed to load PDF:', fileUrl)}
-            />
-          ) : isImage ? (
-            <img
-              src={fileUrl}
-              alt={certificate_name}
-              className="certificate-popup-file"
-              // onError={() => console.error('Failed to load image:', fileUrl)}
-            />
+          {error ? (
+            <p>{error}</p>
+          ) : blobUrl ? (
+            isPdf ? (
+              <iframe
+                src={blobUrl}
+                title={certificate_name}
+                className="certificate-popup-file"
+              />
+            ) : isImage ? (
+              <img
+                src={blobUrl}
+                alt={certificate_name}
+                className="certificate-popup-file"
+              />
+            ) : (
+              <p>Unsupported file type</p>
+            )
           ) : (
-            <p>Unsupported file type</p>
+            <p>Loading file...</p>
           )}
         </div>
       </div>
