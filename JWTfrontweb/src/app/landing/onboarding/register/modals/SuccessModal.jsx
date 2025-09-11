@@ -1,5 +1,5 @@
 import React, { useEffect, useState, memo, lazy, Suspense } from 'react';
-import './SuccessModal.css';
+import './successModal.css';
 import './SuccessModalMQ.css';
 
 // Lazy import
