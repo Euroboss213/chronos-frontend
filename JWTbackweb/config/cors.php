@@ -55,7 +55,7 @@ return [
     // 'http://localhost:3000',
     //Uncomment for local dev
     //'https://concorde-web.vercel.app',
-    'https://chronos-phi-six.vercel.app/'
+    'https://chronos-phi-six.vercel.app',
     'https://heroic-sensible-buzzard.ngrok-free.app',
     ],
 
