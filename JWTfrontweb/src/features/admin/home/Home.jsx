@@ -179,7 +179,7 @@ const Home = () => {
     const token = sessionStorage.getItem('token');
     const storedUser = sessionStorage.getItem('user');
 
-    if (!token) {
+    if (!token) { 
       navigate('/login');
       return;
     }
