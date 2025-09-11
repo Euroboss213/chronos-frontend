@@ -3,7 +3,7 @@ import axios from 'axios';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import './certificateView.css';
 import CertificateModalCard from '../view/cards/CertificateViewCard';
-import CertificatePopup from '../Popup/CertificatePopup';
+import CertificatePopup from '../popup/CertificatePopup';
 import Circle_Primary from '../../../../../assets/icons/Circle_Primary.svg?react';
 import Close_MD from '../../../../../assets/icons/Close_MD.svg?react';
 import Book from '../../../../../assets/icons/Book.svg?react';
