@@ -7,23 +7,26 @@ import Arrow_Right_SM from '../../../../assets/icons/Arrow_Right_SM.svg?react';
 const ComingToday = ({ todayCount, todayAppointments, onRedirect }) => {
   // Get the current date in PST
   const now = new Date();
-  const todayDate = format(utcToZonedTime(now, 'America/Los_Angeles'), 'yyyy-MM-dd'); // e.g., "2025-09-11" in PST
-  console.log('Today Date (PST):', todayDate); // Debug log
-  console.log('Today Appointments:', todayAppointments); // Debug log
+  const todayDate = format(utcToZonedTime(now, 'Asia/Manila'), 'yyyy-MM-dd'); // e.g., "2025-09-11" in PST
+  // console.log('Today Date (PST):', todayDate); // Debug log
+  // console.log('Today Appointments:', todayAppointments); // Debug log
 
-  // Find the appointment with the closest start_time to now
+  // Find the appointment with the closest start_time to now (Asia/Manila)
   const closestAppointment = todayAppointments.length > 0
     ? todayAppointments.reduce((closest, appointment) => {
         try {
-          // Combine today's date (PST) with appointment start_time
+          // Combine today's date (Asia/Manila) with appointment start_time
           const appointmentTime = parseISO(`${todayDate}T${appointment.start_time}`);
-          const appointmentTimeInPST = utcToZonedTime(appointmentTime, 'America/Los_Angeles');
-          const appointmentTimeInUTC = zonedTimeToUtc(appointmentTimeInPST, 'America/Los_Angeles');
+          const appointmentTimeInPHT = utcToZonedTime(appointmentTime, 'Asia/Manila');
+          const appointmentTimeInUTC = zonedTimeToUtc(appointmentTimeInPHT, 'Asia/Manila');
 
           const closestTime = closest
             ? zonedTimeToUtc(
-                parseISO(`${todayDate}T${closest.start_time}`),
-                'America/Los_Angeles'
+                utcToZonedTime(
+                  parseISO(`${todayDate}T${closest.start_time}`),
+                  'Asia/Manila'
+                ),
+                'Asia/Manila'
               )
             : null;
 

@@ -64,24 +64,22 @@ const Schedule = () => {
     }
   }, [searchParams]);
 
-  // Normalize date to YYYY-MM-DD format in PST
+  // Normalize date to YYYY-MM-DD format in Philippine Time (Asia/Manila)
   const normalizeDate = useCallback((dateString) => {
-    // Parse the date string and convert to PST
-    const date = parseISO(dateString); // Parse the input date string
-    const dateInPST = utcToZonedTime(date, 'America/Los_Angeles'); // Convert to PST
-    return format(dateInPST, 'yyyy-MM-dd'); // Format to YYYY-MM-DD
+    const date = parseISO(dateString);
+    const dateInPH = utcToZonedTime(date, 'Asia/Manila');
+    return format(dateInPH, 'yyyy-MM-dd');
   }, []);
 
-  // Sort appointments by date
+  // Sort appointments by date in Philippine Time
   const sortAppointmentsByDate = useCallback((a, b) => {
-    // Convert dates to UTC for consistent comparison
-    const dateA = zonedTimeToUtc(parseISO(a.date), 'America/Los_Angeles');
-    const dateB = zonedTimeToUtc(parseISO(b.date), 'America/Los_Angeles');
+    const dateA = zonedTimeToUtc(parseISO(a.date), 'Asia/Manila');
+    const dateB = zonedTimeToUtc(parseISO(b.date), 'Asia/Manila');
     return dateA.getTime() - dateB.getTime();
   }, []);
 
-  // Get today's date in PST
-  const today = format(utcToZonedTime(new Date(), 'America/Los_Angeles'), 'yyyy-MM-dd');
+  // Get today's date in Philippine Time
+  const today = format(utcToZonedTime(new Date(), 'Asia/Manila'), 'yyyy-MM-dd');
 
   // Filtered appointment data for each tab
   const filteredAppointmentsToday = appointments

@@ -239,12 +239,13 @@ const Home = () => {
     if (appointmentsQuery.data) {
       console.log('Appointments Data:', appointmentsQuery.data); // Debug log
       const appointments = Array.isArray(appointmentsQuery.data) ? appointmentsQuery.data : [];
-      const today = format(utcToZonedTime(new Date(), 'America/Los_Angeles'), 'yyyy-MM-dd');
+      // Use Philippine timezone
+      const today = format(utcToZonedTime(new Date(), 'Asia/Manila'), 'yyyy-MM-dd');
       const normalizeDate = (dateString) => {
         try {
           const date = parseISO(dateString);
-          const dateInPST = utcToZonedTime(date, 'America/Los_Angeles');
-          return format(dateInPST, 'yyyy-MM-dd');
+          const dateInPH = utcToZonedTime(date, 'Asia/Manila');
+          return format(dateInPH, 'yyyy-MM-dd');
         } catch (error) {
           console.error('Error parsing date:', dateString, error);
           return null;

@@ -23,7 +23,7 @@ return [
     |
     */
 
-    'paths' => ['api/*'],  // Apply CORS settings to all API routes.
+    'paths' => ['api/*','storage/*'],  // Apply CORS settings to all API routes.
 
     /*
     |--------------------------------------------------------------------------

@@ -73,8 +73,8 @@ private function isUrl($string)
         // Count crew members with complete profiles
         $completeCount = User::where('role', 'user')
             ->where('availability', 'available')
-            ->whereNotNull('first_name')
-            ->whereNotNull('last_name')
+            // ->whereNotNull('first_name')
+            // ->whereNotNull('last_name')
             ->whereNotNull('position')
             ->count();
 
@@ -191,7 +191,7 @@ public function getCrewCerts(Request $request)
                 'email' => $user->email,
                 'position' => $user->position ?? 'N/A',
                 'profilePicture' => $profilePicture,
-                'total_uploaded' => $certificates->count(),
+                // 'total_uploaded' => $certificates->count(),
                 'approved' => $certificates->where('status', 'approved')->count(),
                 'pending' => $certificates->where('status', 'pending')->count(),
                 'expired' => $certificates->where('status', 'expired')->count(),
