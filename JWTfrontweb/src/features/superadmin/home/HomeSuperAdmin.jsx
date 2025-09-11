@@ -4,7 +4,7 @@ import { useQuery, useQueries } from '@tanstack/react-query';
 import axios from 'axios';
 import './HomeSuperAdmin.css';
 import { setupTokenTimeout } from '../../../app/utils/authTimeout';
-import UserForm from './superAdminComponent/userForm';
+import UserForm from './superAdminComponent/UserForm';
 import UserTable from './superAdminComponent/UserTable';
 
 const apiUrl = import.meta.env.VITE_API_BASE_URL;
