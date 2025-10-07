@@ -64,6 +64,7 @@ php artisan storage:link
 #For MySQL
 net start mysql93
 netstat -an | find "3306"
+netstat -ano | findstr 3306
 net stop mysql93
 
 php artisan cache:clear         # Flush the application cache

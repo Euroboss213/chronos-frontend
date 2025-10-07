@@ -24,7 +24,7 @@ class CustomResetPassword extends Notification
     {
         // Use the Concorde link directly
         // $frontendUrl = 'https://concorde-web.vercel.app';
-        $frontendUrl = 'https://chronos-phi-six.vercel.app');
+        $frontendUrl = 'https://chronos-phi-six.vercel.app';
         $url = $frontendUrl . '/reset-password?token=' . $this->token . '&email=' . urlencode($notifiable->email);
 
         // Log the values for debugging

@@ -1,0 +1,130 @@
+services:
+  reverse-proxy:
+    image: nginx:1.25-alpine
+    container_name: chronos_reverse_proxy
+    volumes:
+      - ./deploy/nginx/proxy.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/certs:/etc/nginx/certs:ro
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - frontend
+      - backend_nginx
+    networks:
+      - chronos_net
+
+  backend_app:
+    build:
+      context: ./JWTbackweb
+      dockerfile: Dockerfile
+    container_name: chronos_php
+    working_dir: /var/www
+    volumes:
+      - ./JWTbackweb:/var/www
+      - ./JWTbackweb/storage:/var/www/storage
+      - ./JWTbackweb/bootstrap/cache:/var/www/bootstrap/cache
+    environment:
+      COMPOSER_ALLOW_SUPERUSER: "1"
+      # container-level env defaults (overriden by .env if present)
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_DATABASE: chronos
+      DB_USERNAME: root
+      DB_PASSWORD: rootpassword
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ""
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - chronos_net
+
+  backend_nginx:
+    image: nginx:1.25-alpine
+    container_name: chronos_backend_nginx
+    depends_on:
+      - backend_app
+    volumes:
+      - ./deploy/nginx/backend.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./JWTbackweb:/var/www:ro
+    ports:
+      - "8080:80"
+    networks:
+      - chronos_net
+
+  frontend:
+    build:
+      context: ./JWTfrontweb
+      dockerfile: Dockerfile
+    container_name: chronos_frontend
+    depends_on:
+      - backend_app
+    ports:
+      - "5173:80"
+    networks:
+      - chronos_net
+
+  mysql:
+    image: mysql:8.0
+    container_name: chronos_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: chronos
+      MYSQL_USER: chronos
+      MYSQL_PASSWORD: chronos_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./JWTdatabase/concorde.sql:/docker-entrypoint-initdb.d/concorde.sql:ro
+      - ./deploy/mysql/my.cnf:/etc/mysql/conf.d/my.cnf:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - chronos_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: chronos_redis
+    command: ["redis-server", "--save", "60", "1", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - chronos_net
+
+  worker:
+    build:
+      context: ./JWTbackweb
+      dockerfile: Dockerfile
+    container_name: chronos_worker
+    working_dir: /var/www
+    volumes:
+      - ./JWTbackweb:/var/www
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started  # Simple dependency, no health check required
+    command: >
+      sh -c "php /var/www/artisan queue:work redis --sleep=3 --tries=3 --timeout=90"
+    networks:
+      - chronos_net
+
+volumes:
+  mysql_data:
+  redis_data:
+
+networks:
+  chronos_net:
+    driver: bridge

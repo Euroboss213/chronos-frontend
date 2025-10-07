@@ -17,12 +17,12 @@ const queryClient = new QueryClient()
 
 const rootElement = document.getElementById('root');
 createRoot(rootElement).render(
-  <StrictMode>
+  // <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <App />
         <ReactQueryDevtools initialIsOpen={false} />
       </BrowserRouter>
     </QueryClientProvider>
-  </StrictMode>
+  // </StrictMode>
 );

@@ -9,74 +9,71 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 use Tymon\JWTAuth\Facades\JWTAuth;
+use Illuminate\Support\Facades\Cache;
 use Exception;
 
 class AuthController extends Controller
 {
-    public function login(Request $request)
-    {
-        try {
-            // Check if the user is already authenticated via JWT
-            try {
-                $user = JWTAuth::parseToken()->authenticate();
-        
-               $needsPosition = $user->role === 'admin' && $user->position === null;
-                return response()->json([
-                    'status' => true,
-                    'message' => 'User authenticated',
-                    'token' => JWTAuth::fromUser($user),
-                    'user' => $user,
-                    'needs_position' => $needsPosition,
-                ], 200);
-            } catch (\Tymon\JWTAuth\Exceptions\JWTException $e) {
-               
-            }
 
-           
-            $validator = Validator::make($request->only('email', 'password'), [
-                'email' => 'required|string|email|max:255',
-                'password' => 'required|string|min:6',
-            ]);
 
-            if ($validator->fails()) {
-                return response()->json([
-                    'status' => false,
-                    'errors' => $validator->errors(),
-                ], 422);
-            }
-
-            // Check credentials and generate JWT
-            $credentials = $request->only('email', 'password');
-
-            if (!$token = JWTAuth::attempt($credentials)) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Invalid email or password',
-                ], 401);
-            }
-
-            // Fetch the authenticated user
-            $user = JWTAuth::user();
-
-            // Check if the user is an admin and has no position
-            $needsPosition = $user->role === 'admin' && empty($user->position);
-
+public function login(Request $request)
+{
+    try {
+        // Early token check
+        $token = $request->bearerToken();
+        if ($token && auth('api')->check()) {
+            $user = auth('api')->user();
+            $userData = collect((array)$user)->only(['id', 'email', 'role', 'position', 'region', 'department'])->toArray();
+            $needsPosition = $user->role === 'admin' && $user->position === null;
             return response()->json([
                 'status' => true,
-                'message' => 'Login successful',
-                'token' => $token,
-                'user' => $user,
+                'message' => 'User authenticated',
+                'token' => $token, // Reuse existing token
+                'user' => $userData,
                 'needs_position' => $needsPosition,
             ], 200);
-
-        } catch (Exception $e) {
-            return response()->json([
-                'status' => false,
-                'error' => 'Something went wrong',
-                'message' => $e->getMessage(),
-            ], 500);
         }
+
+        // Validate with bail
+        $validator = Validator::make($request->only('email', 'password'), [
+            'email' => 'required|bail|string|email|max:255',
+            'password' => 'required|bail|string|min:6',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['status' => false, 'errors' => $validator->errors()], 422);
+        }
+
+        // Manual auth with cache
+        $email = $request->email;
+        $password = $request->password;
+        $cacheKey = "user:email:{$email}";
+        $userData = Cache::remember($cacheKey, 300, function () use ($email) {
+            return User::where('email', $email)
+                ->select('id', 'password', 'role', 'position', 'region', 'department')
+                ->first();
+        });
+
+        if (!$userData || !Hash::check($password, $userData->password)) {
+            return response()->json(['status' => false, 'message' => 'Invalid email or password'], 401);
+        }
+
+        // Generate token from cached user data
+        $token = JWTAuth::fromUser($userData);
+        $needsPosition = $userData->role === 'admin' && empty($userData->position);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Login successful',
+            'token' => $token,
+            'user' => $userData->only('id', 'email', 'role', 'position', 'region', 'department'),
+            'needs_position' => $needsPosition,
+        ], 200);
+
+    } catch (Exception $e) {
+        return response()->json(['status' => false, 'error' => 'Something went wrong', 'message' => $e->getMessage()], 500);
     }
+}
 
 public function signup(Request $request)
     {
@@ -148,7 +145,7 @@ public function signup(Request $request)
                 'message' => 'Failed to delete token',
                 'error' => $e->getMessage(),
             ], 500);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return response()->json([
                 'status' => false,
                 'message' => 'An error occurred during logout',
