@@ -1,0 +1,21 @@
+# Dependencies
+vendor/
+node_modules/
+
+# Git
+.git/
+.gitignore
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Laravel specific
+.phpunit.cache/
+storage/*.key

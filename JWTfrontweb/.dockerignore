@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Git
+.git/
+.gitignore
+
+# Environment
+.env
+.env.*
+!.env.backup
+
+# IDE
+.idea/
+.vscode/
+
+# Build
+dist/

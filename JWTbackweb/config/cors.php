@@ -23,7 +23,7 @@ return [
     |
     */
 
-    'paths' => ['api/*','storage/*'],  // Apply CORS settings to all API routes.
+    'paths' => ['api/*'],  // Apply CORS settings to all API routes.
 
     /*
     |--------------------------------------------------------------------------
@@ -51,11 +51,10 @@ return [
     'allowed_origins' => [
     // 'http://112.203.155.181',
     'http://localhost:5173',
-    //'http://127.0.0.1:5173',
+    'http://127.0.0.1:5173',
     // 'http://localhost:3000',
     //Uncomment for local dev
-    //'https://concorde-web.vercel.app',
-    'https://chronos-phi-six.vercel.app',
+    'https://concorde-web.vercel.app',
     'https://heroic-sensible-buzzard.ngrok-free.app',
     ],
 
@@ -69,7 +68,8 @@ return [
     |
     */
 
-    'allowed_origins_patterns' => [],
+    'allowed_origins_patterns' => ['/.*/'],
+
 
     /*
     |--------------------------------------------------------------------------

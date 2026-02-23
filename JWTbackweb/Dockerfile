@@ -44,14 +44,14 @@ WORKDIR /var/www
 COPY composer.json composer.lock ./
 
 # install composer deps (prefer-dist, no-dev for production)
-RUN composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev || true
+RUN composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
 
 # copy app
 COPY . .
 
 # set permissions for Laravel
 RUN chown -R www:www /var/www/storage /var/www/bootstrap/cache \
-  && chmod -R 775 /var/www/storage /var/www/bootstrap/cache || true
+  && chmod -R 775 /var/www/storage /var/www/bootstrap/cache
 
 # --- copy custom PHP-FPM config for concurrency tuning ---
 COPY docker/php-fpm.d/www.conf /usr/local/etc/php-fpm.d/www.conf

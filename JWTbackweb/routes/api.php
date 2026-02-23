@@ -14,37 +14,35 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SuperadminController;
 use App\Http\Controllers\PingController;
+use App\Http\Controllers\Api\UserController;
 
-// Other API routes without extra /api prefix
+// Public routes (no rate limit or lower limit)
 Route::get('/test', function () {
     return response()->json(['message' => 'API is working']);
 });
 
-    // Auth Routes
-    Route::post('/signup', [AuthController::class, 'signup']);
-   Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:60,1'); // Throttle login attempts
-    Route::post('refresh', [AuthController::class, 'refresh'])->middleware('jwt.auth'); // Token refresh route
-    // Password Reset Routes
-    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLinkEmail']);
-    Route::post('/reset-password', [PasswordResetController::class, 'reset']);
+// Auth Routes
+Route::post('/signup', [AuthController::class, 'signup']);
+Route::post('/login', [AuthController::class, 'login'])->withoutMiddleware('throttle:api');
+Route::post('refresh', [AuthController::class, 'refresh'])->middleware('jwt.auth');
 
-// PSGC Routes
+// Password Reset Routes
+Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLinkEmail']);
+Route::post('/reset-password', [PasswordResetController::class, 'reset']);
+
+// PSGC Routes (public)
 Route::get('/regions', [PSGCController::class, 'getRegions']);
 Route::get('/provinces', [PSGCController::class, 'getProvinces']);
 Route::get('/cities-municipalities', [PSGCController::class, 'getCitiesMunicipalities']);
 Route::get('/barangays', [PSGCController::class, 'getBarangays']);
 
-Route::middleware('jwt.auth')->group(function () {
+// ===== PROTECTED ROUTES (inside rate limit) =====
+Route::middleware(['jwt.auth', 'throttle:60,1'])->group(function () {
+    
     Route::post('/registration', [AuthController::class, 'registration']);
     Route::get('/user', [AuthController::class, 'getUser']);
-    Route::post('/logout', function (Request $request) {
-        auth()->logout();
-        return response()->json([
-            'status' => true,
-            'message' => 'Logged out successfully.',
-        ]);
-    });
-
+    Route::post('/logout', \App\Http\Controllers\Auth\LogoutController::class);
+    
     // User Update Routes
     Route::put('/user/update-address', [AuthController::class, 'updateAddress']);
     Route::put('/user/update-personal', [AuthController::class, 'updatePersonal']);
@@ -104,9 +102,7 @@ Route::middleware('jwt.auth')->group(function () {
     Route::post('/ping', [PingController::class, 'sendNotificationEmail']);
 
     // User Details
-    Route::get('/users/{id}', function ($id) {
-        return App\Models\User::select('id', 'first_name', 'middle_name', 'last_name', 'position', 'email')->findOrFail($id);
-    })->middleware('jwt.auth');
+    Route::get('/users/{id}', [UserController::class, 'show']);
 
     // Superadmin Routes
     Route::prefix('superadmin')->middleware('role:superadmin')->group(function () {
